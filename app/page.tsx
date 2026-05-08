@@ -1,16 +1,15 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useRef, useEffect, useState } from "react"
 import Image from "next/image"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { CheckCircle2 } from "lucide-react"
 import TextRoll from "@/components/ui/text-roll"
 import BlurTextAnimation from "@/components/ui/blur-text-animation"
 import { ZoomParallax } from "@/components/ui/zoom-parallax"
-import TextRotate from "@/components/ui/text-rotate"
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1"
 
-// ─── DATA ───────────────────────────────────────────────────────────────────
+// ─── DATA ────────────────────────────────────────────────────────────────────
 
 const testimonials = [
   { text: "IRONFORGE completely transformed my body and mindset. Lost 30 lbs in 4 months!", image: "https://randomuser.me/api/portraits/men/11.jpg", name: "James Okafor", role: "Member since 2023" },
@@ -25,9 +24,42 @@ const testimonials = [
 ]
 
 const trainers = [
-  { name: "MARCUS STEEL", specialty: "Powerlifting & Strength", photo: "https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=200&q=80" },
-  { name: "DIANA CROSS", specialty: "HIIT & Conditioning", photo: "https://images.unsplash.com/photo-1594381898411-846e7d193883?w=200&q=80" },
-  { name: "ALEX RIVERA", specialty: "Yoga & Mobility", photo: "https://images.unsplash.com/photo-1571731956672-f2b94d7dd0cb?w=200&q=80" },
+  {
+    name: "MARCUS STEEL",
+    specialty: "Powerlifting & Strength",
+    best: "Building raw muscle mass and max strength",
+    achievement: "National Powerlifting Champion 2022",
+    sessions: "240+ clients transformed",
+    photo: "https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=600&q=80",
+    tag: "STRENGTH",
+  },
+  {
+    name: "DIANA CROSS",
+    specialty: "HIIT & Fat Loss",
+    best: "Burning belly fat and full body conditioning",
+    achievement: "Certified NASM Fat Loss Specialist",
+    sessions: "180+ body transformations",
+    photo: "https://images.unsplash.com/photo-1594381898411-846e7d193883?w=600&q=80",
+    tag: "FAT LOSS",
+  },
+  {
+    name: "ALEX RIVERA",
+    specialty: "Yoga & Mobility",
+    best: "Flexibility, posture correction and recovery",
+    achievement: "500hr Certified Yoga Instructor",
+    sessions: "300+ mobility plans",
+    photo: "https://images.unsplash.com/photo-1571731956672-f2b94d7dd0cb?w=600&q=80",
+    tag: "MOBILITY",
+  },
+  {
+    name: "SOFIA BANKS",
+    specialty: "Nutrition & Body Recomposition",
+    best: "Lean muscle gain while losing fat simultaneously",
+    achievement: "MS in Sports Nutrition",
+    sessions: "400+ custom meal plans",
+    photo: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=600&q=80",
+    tag: "NUTRITION",
+  },
 ]
 
 const pricingPlans = [
@@ -89,12 +121,12 @@ function scrollToSection(id: string) {
   if (el) el.scrollIntoView({ behavior: "smooth" })
 }
 
-// ─── NAVBAR ─────────────────────────────────────────────────────────────────
+// ─── NAVBAR ──────────────────────────────────────────────────────────────────
 
 function Navbar() {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 bg-black/80 backdrop-blur-sm border-b border-zinc-900">
-      <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-3xl text-[#e8ff00] tracking-wider">
+    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 bg-[#11120D]/80 backdrop-blur-md border-b border-[#565449]/20">
+      <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-3xl text-[#D8CFBC] tracking-wider">
         IRONFORGE
       </span>
       <div className="hidden md:flex items-center gap-8">
@@ -102,15 +134,15 @@ function Navbar() {
           <button
             key={link}
             onClick={() => scrollToSection(sectionIds[link])}
-            className="text-white text-sm cursor-pointer bg-transparent border-none p-0"
+            className="text-[#FFFBF4] text-sm cursor-pointer bg-transparent border-none p-0"
           >
-            <TextRoll className="text-sm">{link}</TextRoll>
+            <TextRoll className="text-sm text-[#FFFBF4]">{link}</TextRoll>
           </button>
         ))}
       </div>
       <button
         onClick={() => scrollToSection("contact")}
-        className="border border-[#e8ff00] text-[#e8ff00] px-6 py-2 text-sm font-medium hover:bg-[#e8ff00] hover:text-black transition-all duration-200"
+        className="border border-[#D8CFBC] text-[#D8CFBC] px-6 py-2 text-sm font-medium hover:bg-[#D8CFBC] hover:text-[#11120D] transition-all duration-200"
       >
         JOIN NOW
       </button>
@@ -118,7 +150,7 @@ function Navbar() {
   )
 }
 
-// ─── HERO ────────────────────────────────────────────────────────────────────
+// ─── HERO ─────────────────────────────────────────────────────────────────────
 
 function HeroSection() {
   const [showStory, setShowStory] = useState(false)
@@ -126,7 +158,7 @@ function HeroSection() {
   const [isHovered, setIsHovered] = useState(false)
 
   return (
-    <section id="home" className="min-h-screen bg-[#0a0a0a] flex items-center pt-20">
+    <section id="home" className="min-h-screen bg-[#11120D] flex items-center pt-20">
       {showStory && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -151,49 +183,60 @@ function HeroSection() {
             />
             <button
               onClick={() => setShowStory(false)}
-              className="absolute -top-4 -right-4 w-9 h-9 rounded-full bg-[#e8ff00] text-black font-bold text-lg flex items-center justify-center hover:scale-110 transition-transform"
+              className="absolute -top-4 -right-4 w-9 h-9 rounded-full bg-[#D8CFBC] text-[#11120D] font-bold text-lg flex items-center justify-center hover:scale-110 transition-transform"
             >
               ×
             </button>
           </motion.div>
         </motion.div>
       )}
+
       <div className="flex w-full min-h-[calc(100vh-80px)]">
         {/* LEFT */}
         <div className="w-1/2 flex flex-col justify-center pl-16 pr-8 gap-6">
-          <span className="text-[#e8ff00] text-xs tracking-[0.3em] uppercase font-medium">
+          <span className="text-[#D8CFBC] text-xs tracking-[0.3em] uppercase font-medium">
             EST. 2024 • PREMIUM FITNESS
           </span>
           <div>
             <h1
               style={{ fontFamily: "'Bebas Neue', cursive" }}
-              className="text-8xl lg:text-[10rem] text-white leading-none"
+              className="text-8xl lg:text-[10rem] text-[#FFFBF4] leading-none cursor-default"
             >
-              FORGE YOUR
+              <TextRoll
+                className="text-8xl lg:text-[10rem] text-[#FFFBF4]"
+                style={{ fontFamily: "'Bebas Neue', cursive" }}
+              >
+                FORGE YOUR
+              </TextRoll>
             </h1>
             <h1
               style={{ fontFamily: "'Bebas Neue', cursive" }}
-              className="text-8xl lg:text-[10rem] text-white leading-none"
+              className="text-8xl lg:text-[10rem] leading-none cursor-default"
             >
-              LIMIT
+              <TextRoll
+                className="text-8xl lg:text-[10rem] text-[#D8CFBC]"
+                style={{ fontFamily: "'Bebas Neue', cursive" }}
+              >
+                LIMIT
+              </TextRoll>
             </h1>
           </div>
           <BlurTextAnimation
             text="Push harder. Go further. Become unstoppable."
             fontSize="text-xl md:text-2xl"
-            textColor="text-zinc-400"
+            textColor="text-[#D8CFBC]/60"
             animationDelay={4000}
           />
           <div className="flex gap-4 flex-wrap">
             <button
               onClick={() => scrollToSection("pricing")}
-              className="bg-[#e8ff00] text-black font-bold px-8 py-4 hover:scale-105 transition-transform duration-200"
+              className="bg-[#D8CFBC] text-[#11120D] font-bold px-8 py-4 hover:scale-105 transition-transform duration-200"
             >
               START TODAY
             </button>
             <button
               onClick={() => setShowStory(true)}
-              className="border border-white/30 text-white px-8 py-4 hover:scale-105 transition-transform duration-200"
+              className="border border-[#FFFBF4]/30 text-[#FFFBF4] px-8 py-4 hover:scale-105 transition-transform duration-200"
             >
               WATCH STORY
             </button>
@@ -205,16 +248,16 @@ function HeroSection() {
               { value: "8", label: "Years" },
             ].map((stat) => (
               <div key={stat.label}>
-                <div style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-4xl text-[#e8ff00]">
+                <div style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-4xl text-[#D8CFBC]">
                   {stat.value}
                 </div>
-                <div className="text-zinc-400 text-sm">{stat.label}</div>
+                <div className="text-[#D8CFBC]/60 text-sm">{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* RIGHT */}
+        {/* RIGHT — 3D tilt */}
         <div
           className="w-1/2 relative flex items-center justify-center overflow-hidden"
           onMouseMove={(e) => {
@@ -223,48 +266,52 @@ function HeroSection() {
             const y = (e.clientY - rect.top) / rect.height - 0.5
             setTilt({ x: y * -25, y: x * 25 })
           }}
-          onMouseLeave={() => {
-            setTilt({ x: 0, y: 0 })
-            setIsHovered(false)
-          }}
+          onMouseLeave={() => { setTilt({ x: 0, y: 0 }); setIsHovered(false) }}
           onMouseEnter={() => setIsHovered(true)}
         >
           {/* Radial background glow */}
-          <div className="absolute w-96 h-96 bg-[radial-gradient(ellipse_at_center,#e8ff0022,transparent_60%)] blur-3xl" />
+          <div className="absolute w-96 h-96 bg-[radial-gradient(ellipse_at_center,#D8CFBC15,transparent_60%)] blur-3xl" />
 
-          {/* Athlete image with 3D tilt */}
+          {/* 3D tilt wrapper */}
           <motion.div
             initial={{ opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1, ease: "easeOut" }}
-            className="relative z-10 rounded-2xl transition-all duration-300 hover:drop-shadow-[0_0_40px_rgba(232,255,0,0.3)]"
-            style={{
-              transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-              transition: isHovered ? "transform 0.1s ease-out" : "transform 0.5s ease-out",
-              transformStyle: "preserve-3d",
-            }}
+            className="relative z-10 drop-shadow-[0_30px_60px_rgba(216,207,188,0.15)]"
           >
-            <motion.div
-              animate={{ y: [0, -18, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            <div
+              style={{
+                transform: `perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                transition: isHovered ? "transform 0.08s ease-out" : "transform 0.6s ease-out",
+                transformStyle: "preserve-3d",
+                willChange: "transform",
+              }}
             >
-              <Image
-                src="/image1.png"
-                alt="IRONFORGE Athletes"
-                width={600}
-                height={700}
-                className="object-contain"
-                priority
-              />
-            </motion.div>
+              <motion.div
+                animate={{ y: [0, -18, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Image
+                  src="/image1.png"
+                  alt="IRONFORGE Athletes"
+                  width={600}
+                  height={750}
+                  className="object-contain drop-shadow-2xl"
+                  priority={true}
+                  unoptimized={true}
+                />
+              </motion.div>
+            </div>
           </motion.div>
 
-          {/* Floating shadow that moves with tilt */}
+          {/* Dynamic shadow */}
           <div
-            className="absolute bottom-0 w-64 h-8 rounded-full blur-xl bg-[#e8ff00]/20"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 w-48 h-6 rounded-full blur-2xl"
             style={{
-              transform: `translateX(${tilt.y * 2}px) scaleX(${1 + Math.abs(tilt.y) * 0.02})`,
-              transition: "transform 0.1s ease-out",
+              background: "#D8CFBC",
+              opacity: 0.15 + Math.abs(tilt.y) * 0.01,
+              transform: `translateX(${tilt.y * 3}px) scaleX(${1 + Math.abs(tilt.y) * 0.03})`,
+              transition: isHovered ? "all 0.08s ease-out" : "all 0.6s ease-out",
             }}
           />
         </div>
@@ -273,32 +320,32 @@ function HeroSection() {
   )
 }
 
-// ─── ABOUT ───────────────────────────────────────────────────────────────────
+// ─── ABOUT ────────────────────────────────────────────────────────────────────
 
 function AboutSection() {
   return (
-    <section id="about" className="bg-[#0f0f0f] min-h-screen flex items-center">
+    <section id="about" className="bg-[#11120D] min-h-screen flex items-center">
       <div className="flex w-full">
         {/* LEFT */}
         <div className="w-1/2 px-16 py-24 flex flex-col justify-center gap-6">
-          <span className="text-[#e8ff00] text-sm tracking-[0.3em] uppercase font-medium">ABOUT US</span>
+          <span className="text-[#D8CFBC] text-sm tracking-[0.3em] uppercase font-medium">ABOUT US</span>
           <BlurTextAnimation
             text="We are not just a gym. We are a movement. A community built on discipline, grit, and the relentless pursuit of greatness."
             fontSize="text-3xl md:text-4xl"
-            textColor="text-white"
+            textColor="text-[#FFFBF4]"
             animationDelay={3000}
           />
-          <p className="text-zinc-400 text-base leading-relaxed">
+          <p className="text-[#D8CFBC]/60 text-base leading-relaxed">
             Founded in 2024, IRONFORGE was built for those who refuse to settle for average. Our state-of-the-art
             facility, world-class coaching, and passionate community make us the premier destination for serious
             fitness enthusiasts.
           </p>
-          <hr className="border-zinc-800 mt-2" />
+          <hr className="border-[#565449]/40 mt-2" />
           <div className="flex flex-col gap-4">
             {["Expert Coaching", "State of the Art Equipment"].map((feature) => (
               <div key={feature} className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-[#e8ff00] flex-shrink-0" />
-                <span className="text-white">{feature}</span>
+                <span className="w-2 h-2 rounded-full bg-[#D8CFBC] flex-shrink-0" />
+                <span className="text-[#FFFBF4]">{feature}</span>
               </div>
             ))}
           </div>
@@ -328,72 +375,152 @@ function AboutSection() {
   )
 }
 
-// ─── GALLERY (ZOOM PARALLAX) ─────────────────────────────────────────────────
+// ─── GALLERY ─────────────────────────────────────────────────────────────────
 
 function GallerySection() {
   return (
-    <section id="gallery">
-      <div className="bg-[#0a0a0a] py-16 text-center sticky top-[72px] z-20">
-        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-7xl text-white">
+    <section id="gallery" className="bg-[#11120D]">
+      <div className="py-20 text-center">
+        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-7xl text-[#FFFBF4]">
           OUR GYM
         </h2>
-        <p className="text-zinc-400 mt-2">Scroll to explore our world-class facility</p>
+        <p className="text-[#D8CFBC]/60 mt-2 tracking-widest text-sm uppercase">
+          Scroll to explore our world-class facility
+        </p>
       </div>
       <ZoomParallax images={galleryImages} />
     </section>
   )
 }
 
-// ─── TRAINERS ─────────────────────────────────────────────────────────────────
+// ─── TRAINERS ────────────────────────────────────────────────────────────────
 
 function TrainersSection() {
+  const [activeTrainer, setActiveTrainer] = useState(0)
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const trainerRefs = useRef<(HTMLDivElement | null)[]>([])
+
+  useEffect(() => {
+    const observers = trainerRefs.current.map((ref, index) => {
+      if (!ref) return null
+      const observer = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) setActiveTrainer(index) },
+        { threshold: 0.6, rootMargin: "-20% 0px -20% 0px" }
+      )
+      observer.observe(ref)
+      return observer
+    })
+    return () => observers.forEach((obs) => obs?.disconnect())
+  }, [])
+
   return (
-    <section id="trainers" className="bg-[#0a0a0a] min-h-screen flex items-center">
-      <div className="flex w-full">
-        {/* LEFT — trainer cards */}
-        <div className="w-1/2 px-16 py-24 flex flex-col gap-6">
-          <span className="text-[#e8ff00] text-sm tracking-[0.3em] uppercase font-medium">MEET THE TEAM</span>
-          {trainers.map((trainer, i) => (
+    <section id="trainers" ref={sectionRef} className="bg-[#11120D]">
+      <div className="text-center py-16 px-8">
+        <span className="text-[#D8CFBC] text-sm tracking-[0.3em] uppercase">Meet The Team</span>
+        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-6xl text-[#FFFBF4] mt-2">
+          YOUR COACHES
+        </h2>
+      </div>
+
+      <div className="flex">
+        {/* LEFT — sticky trainer image */}
+        <div className="w-1/2 sticky top-0 h-screen flex flex-col items-center justify-center bg-[#11120D] overflow-hidden">
+          <div
+            className="absolute inset-0 transition-all duration-700"
+            style={{ background: "radial-gradient(ellipse at center, #56544920, transparent 70%)" }}
+          />
+          <AnimatePresence mode="wait">
             <motion.div
-              key={trainer.name}
-              initial={{ opacity: 0, x: -60 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.15 }}
-              className="bg-zinc-900 rounded-2xl p-6 border border-zinc-800 hover:border-[#e8ff00] transition-colors duration-300 flex items-center gap-4"
+              key={activeTrainer}
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 1.05, y: -20 }}
+              transition={{ duration: 0.5, ease: "easeInOut" }}
+              className="relative z-10 flex flex-col items-center"
             >
               <img
-                src={trainer.photo}
-                alt={trainer.name}
-                className="w-16 h-16 rounded-full object-cover flex-shrink-0"
+                src={trainers[activeTrainer].photo}
+                alt={trainers[activeTrainer].name}
+                className="w-80 h-96 object-cover object-top rounded-2xl"
+                style={{ boxShadow: "0 40px 80px rgba(0,0,0,0.6)" }}
               />
-              <div>
-                <h3 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-2xl text-white">
-                  {trainer.name}
-                </h3>
-                <p className="text-zinc-400 text-sm">{trainer.specialty}</p>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mt-4 px-4 py-1 border border-[#D8CFBC]/40 text-[#D8CFBC] text-xs tracking-[0.3em] uppercase rounded-full"
+              >
+                {trainers[activeTrainer].tag}
+              </motion.div>
             </motion.div>
-          ))}
+          </AnimatePresence>
+
+          {/* Progress dots */}
+          <div className="absolute bottom-12 flex gap-2">
+            {trainers.map((_, i) => (
+              <div
+                key={i}
+                className="rounded-full transition-all duration-300"
+                style={{
+                  width: i === activeTrainer ? "24px" : "6px",
+                  height: "6px",
+                  background: i === activeTrainer ? "#D8CFBC" : "#565449",
+                }}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* RIGHT — rotating text */}
-        <div className="w-1/2 flex flex-col items-center justify-center px-8 py-24">
-          <div style={{ fontFamily: "'Bebas Neue', cursive" }}>
-            <TextRotate
-              texts={["STRONGER", "FASTER", "UNSTOPPABLE", "FEARLESS", "LEGENDARY", "RELENTLESS"]}
-              className="text-[6rem] lg:text-[8rem] text-[#e8ff00] leading-none"
-              rotationInterval={2000}
-              auto={true}
-              loop={true}
-              splitBy="characters"
-              staggerDuration={0.04}
-              transition={{ type: "spring", damping: 20, stiffness: 200 }}
-            />
-          </div>
-          <p className="text-zinc-400 text-center mt-6 max-w-xs">
-            Your transformation starts with the right guidance.
-          </p>
+        {/* RIGHT — scrollable cards */}
+        <div className="w-1/2 flex flex-col">
+          {trainers.map((trainer, i) => (
+            <div
+              key={trainer.name}
+              ref={(el) => { trainerRefs.current[i] = el }}
+              className="min-h-screen flex items-center px-12 py-16"
+            >
+              <motion.div
+                initial={{ opacity: 0, x: 60 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="flex flex-col gap-6"
+              >
+                <span className="text-[#565449] text-xs tracking-[0.4em] uppercase font-medium">
+                  0{i + 1} / 0{trainers.length}
+                </span>
+                <h3
+                  style={{ fontFamily: "'Bebas Neue', cursive" }}
+                  className="text-6xl text-[#FFFBF4] leading-none"
+                >
+                  {trainer.name}
+                </h3>
+                <p className="text-[#D8CFBC] text-lg font-light">{trainer.specialty}</p>
+                <div className="border-l-2 border-[#D8CFBC]/30 pl-4">
+                  <p className="text-[#FFFBF4]/80 text-sm leading-relaxed">
+                    <span className="text-[#D8CFBC] font-medium">Best for: </span>
+                    {trainer.best}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-sm text-[#D8CFBC]/70">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D8CFBC]" />
+                    {trainer.achievement}
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-[#D8CFBC]/70">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D8CFBC]" />
+                    {trainer.sessions}
+                  </div>
+                </div>
+                <button
+                  onClick={() => scrollToSection("contact")}
+                  className="self-start px-6 py-3 border border-[#D8CFBC]/40 text-[#D8CFBC] text-sm tracking-widest uppercase hover:bg-[#D8CFBC] hover:text-[#11120D] transition-all duration-300"
+                >
+                  Book Session
+                </button>
+              </motion.div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -404,12 +531,12 @@ function TrainersSection() {
 
 function PricingSection() {
   return (
-    <section id="pricing" className="bg-[#0f0f0f] py-24">
+    <section id="pricing" className="bg-[#11120D] py-24">
       <div className="text-center mb-4">
-        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-6xl text-white">
+        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-6xl text-[#FFFBF4]">
           CHOOSE YOUR PLAN
         </h2>
-        <p className="text-zinc-400 mt-4">No contracts. No hidden fees. Just results.</p>
+        <p className="text-[#D8CFBC]/60 mt-4">No contracts. No hidden fees. Just results.</p>
       </div>
       <div className="flex gap-6 justify-center mt-16 flex-wrap px-8 items-center">
         {pricingPlans.map((plan, i) => (
@@ -421,12 +548,12 @@ function PricingSection() {
             transition={{ duration: 0.6, delay: i * 0.2 }}
             className={`rounded-3xl p-8 w-80 flex flex-col ${
               plan.popular
-                ? "bg-[#e8ff00] text-black scale-105"
-                : "bg-zinc-900 border border-zinc-800 text-white"
+                ? "bg-[#D8CFBC] text-[#11120D] scale-105"
+                : "bg-[#1a1b16] border border-[#565449]/40 text-[#FFFBF4]"
             }`}
           >
             {plan.popular && (
-              <span className="text-xs font-bold tracking-widest uppercase mb-4 bg-black/20 text-black px-3 py-1 rounded-full self-start">
+              <span className="text-xs font-bold tracking-widest uppercase mb-4 bg-[#11120D]/20 text-[#11120D] px-3 py-1 rounded-full self-start">
                 MOST POPULAR
               </span>
             )}
@@ -437,7 +564,7 @@ function PricingSection() {
               <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-6xl">
                 {plan.price}
               </span>
-              <span className={`text-sm mb-3 ${plan.popular ? "text-black/70" : "text-zinc-400"}`}>
+              <span className={`text-sm mb-3 ${plan.popular ? "text-[#11120D]/70" : "text-[#D8CFBC]/60"}`}>
                 {plan.period}
               </span>
             </div>
@@ -445,7 +572,7 @@ function PricingSection() {
               {plan.features.map((feature) => (
                 <li key={feature} className="flex items-center gap-2 text-sm">
                   <CheckCircle2
-                    className={`w-4 h-4 flex-shrink-0 ${plan.popular ? "text-black" : "text-[#e8ff00]"}`}
+                    className={`w-4 h-4 flex-shrink-0 ${plan.popular ? "text-[#11120D]" : "text-[#D8CFBC]"}`}
                   />
                   {feature}
                 </li>
@@ -455,8 +582,8 @@ function PricingSection() {
               onClick={() => scrollToSection("contact")}
               className={`w-full py-3 font-bold rounded-xl transition-all hover:scale-105 ${
                 plan.popular
-                  ? "bg-black text-[#e8ff00] hover:bg-zinc-900"
-                  : "bg-[#e8ff00] text-black hover:bg-yellow-300"
+                  ? "bg-[#11120D] text-[#D8CFBC] hover:bg-[#1a1b16]"
+                  : "bg-[#D8CFBC] text-[#11120D] hover:bg-[#c8bfac]"
               }`}
             >
               {plan.cta}
@@ -476,12 +603,12 @@ function TestimonialsSection() {
   const col3 = testimonials.slice(6, 9)
 
   return (
-    <section id="testimonials" className="bg-[#0a0a0a] py-24">
+    <section id="testimonials" className="bg-[#11120D] py-24">
       <div className="text-center mb-16">
-        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-5xl text-white">
+        <h2 style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-5xl text-[#FFFBF4]">
           WHAT OUR MEMBERS SAY
         </h2>
-        <p className="text-zinc-400 mt-4">Real results from real people.</p>
+        <p className="text-[#D8CFBC]/60 mt-4">Real results from real people.</p>
       </div>
       <div
         className="flex gap-6 justify-center px-8 max-h-[740px] overflow-hidden"
@@ -502,30 +629,30 @@ function TestimonialsSection() {
 
 function Footer() {
   return (
-    <footer id="contact" className="bg-black py-12">
+    <footer id="contact" className="bg-[#0a0b08] py-12">
       <div className="flex flex-col items-center gap-6">
-        <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-5xl text-[#e8ff00]">
+        <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-5xl text-[#D8CFBC]">
           IRONFORGE
         </span>
-        <p className="text-zinc-400 text-sm">Forge your limits. Every day.</p>
+        <p className="text-[#D8CFBC]/60 text-sm">Forge your limits. Every day.</p>
         <div className="flex gap-8">
           {navLinks.map((link) => (
             <button
               key={link}
               onClick={() => scrollToSection(sectionIds[link])}
-              className="text-zinc-400 text-sm cursor-pointer bg-transparent border-none p-0"
+              className="text-[#D8CFBC]/60 text-sm cursor-pointer bg-transparent border-none p-0"
             >
-              <TextRoll className="text-sm text-zinc-400">{link}</TextRoll>
+              <TextRoll className="text-sm text-[#D8CFBC]/60">{link}</TextRoll>
             </button>
           ))}
         </div>
-        <hr className="border-zinc-800 w-full max-w-2xl" />
-        <div className="flex gap-4 text-zinc-600 text-xs flex-wrap justify-center">
+        <hr className="border-[#565449]/40 w-full max-w-2xl" />
+        <div className="flex gap-4 text-[#565449] text-xs flex-wrap justify-center">
           <span>© 2024 IRONFORGE. All rights reserved.</span>
           <span>|</span>
-          <a href="#" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
+          <a href="#" className="hover:text-[#D8CFBC] transition-colors">Privacy Policy</a>
           <span>|</span>
-          <a href="#" className="hover:text-zinc-400 transition-colors">Terms</a>
+          <a href="#" className="hover:text-[#D8CFBC] transition-colors">Terms</a>
         </div>
       </div>
     </footer>

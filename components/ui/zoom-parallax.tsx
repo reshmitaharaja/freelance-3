@@ -13,8 +13,8 @@ export function ZoomParallax({ images }: ZoomParallaxProps) {
   const scale9 = useTransform(scrollYProgress, [0, 1], [1, 9])
   const scales = [scale4, scale5, scale6, scale5, scale6, scale8, scale9]
   return (
-    <div ref={container} className="relative h-[300vh]">
-      <div className="sticky top-0 h-screen overflow-hidden">
+    <div ref={container} className="relative h-[400vh]">
+      <div className="sticky top-0 h-screen overflow-hidden overscroll-none">
         {images.map(({ src, alt }, index) => {
           const scale = scales[index % scales.length]
           return (
