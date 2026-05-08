@@ -1,34 +1,78 @@
 "use client"
-import React, { useEffect, useRef, useState, useMemo } from "react"
-interface WordData { text: string; duration: number; delay: number; blur: number; scale?: number }
-interface BlurTextAnimationProps { text?: string; words?: WordData[]; className?: string; fontSize?: string; textColor?: string; animationDelay?: number }
-export default function BlurTextAnimation({ text = "We forge champions. Every rep. Every day.", className = "", fontSize = "text-4xl md:text-5xl lg:text-6xl", textColor = "text-white", animationDelay = 4000 }: BlurTextAnimationProps) {
+import React, { useEffect, useRef, useState } from "react"
+
+interface BlurTextAnimationProps {
+  text?: string
+  className?: string
+  fontSize?: string
+  textColor?: string
+  autoStart?: boolean
+}
+
+function getWordData(word: string, index: number, total: number) {
+  const progress = index / Math.max(total - 1, 1)
+  const duration = 1.8 + (index % 3) * 0.2
+  const delay = index * 0.12 + progress * 0.3
+  const blur = 12 + (index % 4) * 2
+  const scale = 0.92 + (index % 5) * 0.01
+  return { text: word, duration, delay, blur, scale }
+}
+
+export default function BlurTextAnimation({
+  text = "We forge champions.",
+  className = "",
+  fontSize = "text-4xl md:text-5xl lg:text-6xl",
+  textColor = "text-white",
+  autoStart = false,
+}: BlurTextAnimationProps) {
   const [isAnimating, setIsAnimating] = useState(false)
-  const animationTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
-  const resetTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
-  const textWords = useMemo(() => {
-    const splitWords = text.split(" ")
-    const totalWords = splitWords.length
-    return splitWords.map((word, index) => {
-      const progress = index / totalWords
-      return { text: word, duration: 2.2 + Math.cos(index * 0.3) * 0.3, delay: index * 0.06 + Math.pow(progress, 0.8) * 0.5, blur: 12 + Math.floor(Math.random() * 8), scale: 0.9 + Math.sin(index * 0.2) * 0.05 }
-    })
-  }, [text])
+  const containerRef = useRef<HTMLDivElement>(null)
+  const hasAnimated = useRef(false)
+
+  const words = text.split(" ")
+  const total = words.length
+  const wordData = words.map((word, i) => getWordData(word, i, total))
+
   useEffect(() => {
-    const startAnimation = () => {
-      setTimeout(() => setIsAnimating(true), 200)
-      let maxTime = 0
-      textWords.forEach(w => { const t = w.delay + w.duration; maxTime = Math.max(maxTime, t) })
-      animationTimeoutRef.current = setTimeout(() => { setIsAnimating(false); resetTimeoutRef.current = setTimeout(startAnimation, animationDelay) }, (maxTime + 1) * 1000)
+    if (autoStart) {
+      const timer = setTimeout(() => setIsAnimating(true), 800)
+      return () => clearTimeout(timer)
     }
-    startAnimation()
-    return () => { if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current); if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current) }
-  }, [textWords, animationDelay])
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true
+          setTimeout(() => setIsAnimating(true), 300)
+        }
+      },
+      { threshold: 0.2 }
+    )
+    if (containerRef.current) observer.observe(containerRef.current)
+    return () => observer.disconnect()
+  }, [autoStart])
+
   return (
-    <div className={`${className}`}>
+    <div ref={containerRef} className={className}>
       <p className={`${textColor} ${fontSize} font-light leading-relaxed tracking-wide`}>
-        {textWords.map((word, index) => (
-          <span key={index} className={`inline-block transition-all ${isAnimating ? 'opacity-100' : 'opacity-0'}`} style={{ transitionDuration: `${word.duration}s`, transitionDelay: `${word.delay}s`, transitionTimingFunction: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', filter: isAnimating ? 'blur(0px) brightness(1)' : `blur(${word.blur}px) brightness(0.6)`, transform: isAnimating ? 'translateY(0) scale(1)' : `translateY(20px) scale(${word.scale || 1})`, marginRight: '0.35em', willChange: 'filter, transform, opacity' }}>{word.text}</span>
+        {wordData.map((word, index) => (
+          <span
+            key={`${word.text}-${index}`}
+            className="inline-block"
+            style={{
+              transitionProperty: "opacity, filter, transform",
+              transitionDuration: `${word.duration}s`,
+              transitionDelay: `${word.delay}s`,
+              transitionTimingFunction: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+              opacity: isAnimating ? 1 : 0,
+              filter: isAnimating ? "blur(0px)" : `blur(${word.blur}px)`,
+              transform: isAnimating
+                ? "translateY(0px) scale(1)"
+                : `translateY(20px) scale(${word.scale})`,
+              marginRight: "0.35em",
+            }}
+          >
+            {word.text}
+          </span>
         ))}
       </p>
     </div>

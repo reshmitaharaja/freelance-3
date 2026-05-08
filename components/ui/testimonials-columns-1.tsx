@@ -22,6 +22,7 @@ export function TestimonialsColumn({ testimonials, duration = 15, className = ""
         animate={{ y: ["0%", "-50%"] }}
         transition={{ duration, repeat: Infinity, ease: "linear", repeatType: "loop" }}
         className="flex flex-col gap-4"
+        style={{ willChange: "transform" }}
       >
         {doubled.map((t, i) => (
           <div key={i} className="bg-[#1a1b16] border border-[#565449]/30 rounded-2xl p-6 shadow-sm shadow-[#D8CFBC]/5">
