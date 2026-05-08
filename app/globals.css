@@ -95,7 +95,7 @@
     overflow-x: hidden;
   }
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 }
 
@@ -113,4 +113,13 @@
 ::-webkit-scrollbar-thumb {
   background: #565449;
   border-radius: 2px;
+}
+
+@keyframes ironforge-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-marquee {
+  animation: ironforge-marquee 20s linear infinite;
+  will-change: transform;
 }

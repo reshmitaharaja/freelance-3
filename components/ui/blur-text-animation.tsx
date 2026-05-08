@@ -6,6 +6,7 @@ interface BlurTextAnimationProps {
   className?: string
   fontSize?: string
   textColor?: string
+  textClassName?: string
   autoStart?: boolean
 }
 
@@ -23,6 +24,7 @@ export default function BlurTextAnimation({
   className = "",
   fontSize = "text-4xl md:text-5xl lg:text-6xl",
   textColor = "text-white",
+  textClassName = "font-light leading-relaxed tracking-wide",
   autoStart = false,
 }: BlurTextAnimationProps) {
   const [isAnimating, setIsAnimating] = useState(false)
@@ -53,7 +55,7 @@ export default function BlurTextAnimation({
 
   return (
     <div ref={containerRef} className={className}>
-      <p className={`${textColor} ${fontSize} font-light leading-relaxed tracking-wide`}>
+      <p className={`${textColor} ${fontSize} ${textClassName}`}>
         {wordData.map((word, index) => (
           <span
             key={`${word.text}-${index}`}
@@ -69,6 +71,7 @@ export default function BlurTextAnimation({
                 ? "translateY(0px) scale(1)"
                 : `translateY(20px) scale(${word.scale})`,
               marginRight: "0.35em",
+              willChange: "filter, transform, opacity",
             }}
           >
             {word.text}

@@ -97,7 +97,7 @@ const trainers = [
     best: "Lean muscle gain while losing fat simultaneously",
     achievement: "MS in Sports Nutrition",
     sessions: "400+ custom meal plans",
-    photo: "/image6.png",
+    photo: "/image13.png",
     tag: "NUTRITION",
   },
 ]
@@ -136,7 +136,7 @@ const galleryImages = [
   { src: "/image9.png", alt: "Athlete 4" },
   { src: "/image10.png", alt: "Athlete 5" },
   { src: "/image11.png", alt: "Athlete 6" },
-  { src: "/image2.png", alt: "Athlete 7" },
+  { src: "/image12.png", alt: "Athlete 7" },
 ]
 
 const aboutImages = [
@@ -165,27 +165,72 @@ function scrollToSection(id: string) {
 
 function Navbar() {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 bg-[#11120D]/90 backdrop-blur-md border-b border-[#565449]/30">
-      <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-3xl text-[#D8CFBC] tracking-wider">
-        IRONFORGE
-      </span>
-      <div className="hidden md:flex items-center gap-8">
-        {navLinks.map((link) => (
-          <button
-            key={link}
-            onClick={() => scrollToSection(sectionIds[link])}
-            className="text-[#FFFBF4] text-sm cursor-pointer bg-transparent border-none p-0"
-          >
-            <TextRoll className="text-sm text-[#FFFBF4]">{link}</TextRoll>
-          </button>
-        ))}
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#11120D]/90 backdrop-blur-md border-b border-[#565449]/30">
+      {/* Main nav row */}
+      <div className="flex items-center justify-between px-8 py-4">
+        <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-3xl text-[#D8CFBC] tracking-wider">
+          IRONFORGE
+        </span>
+        <div className="hidden md:flex items-center gap-8">
+          {navLinks.map((link) => (
+            <button
+              key={link}
+              onClick={() => scrollToSection(sectionIds[link])}
+              className="text-[#FFFBF4] text-sm cursor-pointer bg-transparent border-none p-0"
+            >
+              <TextRoll className="text-sm text-[#FFFBF4]">{link}</TextRoll>
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => scrollToSection("contact")}
+          className="border border-[#D8CFBC] text-[#D8CFBC] px-6 py-2 text-sm font-medium hover:bg-[#D8CFBC] hover:text-[#11120D] transition-all duration-200"
+        >
+          JOIN NOW
+        </button>
       </div>
-      <button
-        onClick={() => scrollToSection("contact")}
-        className="border border-[#D8CFBC] text-[#D8CFBC] px-6 py-2 text-sm font-medium hover:bg-[#D8CFBC] hover:text-[#11120D] transition-all duration-200"
-      >
-        JOIN NOW
-      </button>
+
+      {/* Info ticker bar */}
+      <div className="w-full border-t border-[#565449]/20 bg-[#11120D]/95 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-8 py-2 overflow-hidden">
+          {/* Left — category tags */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {["Strength", "Conditioning", "Nutrition", "Recovery"].map((tag) => (
+              <span
+                key={tag}
+                className="text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full border border-[#565449]/50 text-[#D8CFBC]/70 hover:border-[#D8CFBC]/50 hover:text-[#D8CFBC] transition-all cursor-pointer"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* Center — scrolling marquee (CSS animation — no JS overhead) */}
+          <div className="flex-1 mx-8 overflow-hidden">
+            <div className="ticker-marquee flex whitespace-nowrap gap-12">
+              {[...Array(2)].map((_, i) => (
+                <span key={i} className="text-[10px] tracking-[0.2em] uppercase text-[#565449] flex gap-12">
+                  <span>★ Open 6AM – 11PM Daily</span>
+                  <span>★ Free Trial Week For New Members</span>
+                  <span>★ Personal Training Available</span>
+                  <span>★ State Of The Art Equipment</span>
+                  <span>★ 500+ Members Strong</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Right — CTA */}
+          <a
+            href="#pricing"
+            onClick={(e) => { e.preventDefault(); scrollToSection("pricing") }}
+            className="flex-shrink-0 text-[10px] tracking-[0.2em] uppercase text-[#D8CFBC] hover:text-white transition-colors flex items-center gap-1 group"
+          >
+            View Plans
+            <span className="group-hover:translate-x-1 transition-transform inline-block">↗</span>
+          </a>
+        </div>
+      </div>
     </nav>
   )
 }
@@ -198,7 +243,7 @@ function HeroSection() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
 
   return (
-    <section id="home" className="min-h-screen bg-[#11120D] flex items-center pt-20">
+    <section id="home" className="min-h-screen bg-[#11120D] flex items-center pt-28">
       {showStory && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -343,11 +388,14 @@ function AboutSection() {
       <div className="flex w-full">
         <div className="w-1/2 px-16 py-24 flex flex-col justify-center gap-6">
           <span className="text-[#D8CFBC] text-sm tracking-[0.3em] uppercase font-medium">ABOUT US</span>
-          <BlurTextAnimation
-            text="We are not just a gym. We are a movement. A community built on discipline, grit, and the relentless pursuit of greatness."
-            fontSize="text-3xl md:text-4xl"
-            textColor="text-[#FFFBF4]"
-          />
+          <div style={{ fontFamily: "'Bebas Neue', cursive" }}>
+            <BlurTextAnimation
+              text="We are not just a gym. We are a movement. A community built on discipline, grit, and the relentless pursuit of greatness."
+              fontSize="text-5xl md:text-6xl"
+              textColor="text-[#FFFBF4]"
+              textClassName="leading-tight tracking-normal"
+            />
+          </div>
           <p className="text-[#D8CFBC]/60 text-base leading-relaxed">
             Founded in 2024, IRONFORGE was built for those who refuse to settle for average. Our state-of-the-art
             facility, world-class coaching, and passionate community make us the premier destination for serious
@@ -376,6 +424,8 @@ function AboutSection() {
               <img
                 src={img.src}
                 alt={img.alt}
+                loading="lazy"
+                decoding="async"
                 className="h-48 w-full object-cover hover:scale-105 transition-transform duration-500"
               />
             </motion.div>
@@ -454,6 +504,8 @@ function TrainersSection() {
               <img
                 src={trainers[activeTrainer].photo}
                 alt={trainers[activeTrainer].name}
+                loading="lazy"
+                decoding="async"
                 className="w-72 h-80 object-cover object-top rounded-2xl"
                 style={{ boxShadow: "0 40px 80px rgba(0,0,0,0.7)" }}
               />
@@ -637,32 +689,104 @@ function TestimonialsSection() {
 
 function Footer() {
   return (
-    <footer id="contact" className="bg-[#0a0b08] py-12">
-      <div className="flex flex-col items-center gap-6">
-        <span style={{ fontFamily: "'Bebas Neue', cursive" }} className="text-5xl text-[#D8CFBC]">
-          IRONFORGE
-        </span>
-        <p className="text-[#D8CFBC]/60 text-sm">Forge your limits. Every day.</p>
-        <div className="flex gap-8">
-          {navLinks.map((link) => (
+    <footer id="contact" className="bg-[#0a0b08] overflow-hidden">
+
+      {/* Top columns */}
+      <div className="border-t border-[#565449]/20 px-12 py-16 grid grid-cols-4 gap-8">
+
+        {/* Column 1 — Brand */}
+        <div className="flex flex-col gap-4">
+          <span className="text-[#565449] text-xs tracking-[0.3em] uppercase">Ironforge</span>
+          <p className="text-[#D8CFBC]/50 text-sm leading-relaxed">
+            The premier destination for serious fitness enthusiasts. Built for those who refuse to settle.
+          </p>
+          <p className="text-[#D8CFBC]/40 text-xs mt-2">Est. 2024 · Rotterdam, NL</p>
+        </div>
+
+        {/* Column 2 — Programs */}
+        <div className="flex flex-col gap-3">
+          <span className="text-[#565449] text-xs tracking-[0.3em] uppercase mb-2">Programs</span>
+          {["Powerlifting", "HIIT & Conditioning", "Yoga & Mobility", "Nutrition Coaching", "Personal Training", "Group Classes"].map((item) => (
             <button
-              key={link}
-              onClick={() => scrollToSection(sectionIds[link])}
-              className="text-[#D8CFBC]/60 text-sm cursor-pointer bg-transparent border-none p-0"
+              key={item}
+              onClick={() => scrollToSection("trainers")}
+              className="text-[#D8CFBC]/50 text-sm text-left hover:text-[#D8CFBC] transition-colors tracking-wide"
             >
-              <TextRoll className="text-sm text-[#D8CFBC]/60">{link}</TextRoll>
+              {item}
             </button>
           ))}
         </div>
-        <hr className="border-[#565449]/40 w-full max-w-2xl" />
-        <div className="flex gap-4 text-[#565449] text-xs flex-wrap justify-center">
-          <span>© 2024 IRONFORGE. All rights reserved.</span>
-          <span>|</span>
-          <a href="#" className="hover:text-[#D8CFBC] transition-colors">Privacy Policy</a>
-          <span>|</span>
-          <a href="#" className="hover:text-[#D8CFBC] transition-colors">Terms</a>
+
+        {/* Column 3 — Membership */}
+        <div className="flex flex-col gap-3">
+          <span className="text-[#565449] text-xs tracking-[0.3em] uppercase mb-2">Membership</span>
+          {[
+            { label: "Starter — $29/mo", id: "pricing" },
+            { label: "Pro — $59/mo", id: "pricing" },
+            { label: "Elite — $99/mo", id: "pricing" },
+            { label: "Free Trial Week", id: "contact" },
+            { label: "Gift a Membership", id: "contact" },
+          ].map((item) => (
+            <button
+              key={item.label}
+              onClick={() => scrollToSection(item.id)}
+              className="text-[#D8CFBC]/50 text-sm text-left hover:text-[#D8CFBC] transition-colors tracking-wide"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Column 4 — Connect */}
+        <div className="flex flex-col gap-3">
+          <span className="text-[#565449] text-xs tracking-[0.3em] uppercase mb-2">Connect</span>
+          <a href="mailto:hello@ironforge.gym" className="text-[#D8CFBC]/50 text-sm hover:text-[#D8CFBC] transition-colors">
+            hello@ironforge.gym
+          </a>
+          <a href="tel:+31612345678" className="text-[#D8CFBC]/50 text-sm hover:text-[#D8CFBC] transition-colors">
+            +31 6 12 34 56 78
+          </a>
+          <div className="flex flex-col gap-2 mt-2">
+            {["Instagram", "TikTok", "YouTube", "Newsletter"].map((social) => (
+              <a
+                key={social}
+                href="#"
+                className="text-[#D8CFBC]/50 text-sm hover:text-[#D8CFBC] transition-colors tracking-wide"
+              >
+                {social}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Massive IRONFORGE typography */}
+      <div className="relative overflow-hidden border-t border-[#565449]/10">
+        <motion.h2
+          initial={{ opacity: 0, y: 60 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, ease: "easeOut" }}
+          style={{ fontFamily: "'Bebas Neue', cursive" }}
+          className="text-[22vw] leading-[0.85] text-[#FFFBF4] px-6 select-none tracking-tight"
+        >
+          IRONFORGE
+        </motion.h2>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0b08] via-transparent to-transparent pointer-events-none" />
+      </div>
+
+      {/* Bottom bar */}
+      <div className="border-t border-[#565449]/20 px-12 py-6 flex items-center justify-between">
+        <span className="text-[#565449] text-xs tracking-widest">
+          © 2024 IRONFORGE. ALL RIGHTS RESERVED.
+        </span>
+        <div className="flex gap-6">
+          <a href="#" className="text-[#565449] text-xs tracking-widest hover:text-[#D8CFBC] transition-colors uppercase">Privacy</a>
+          <a href="#" className="text-[#565449] text-xs tracking-widest hover:text-[#D8CFBC] transition-colors uppercase">Terms</a>
+          <a href="#" className="text-[#565449] text-xs tracking-widest hover:text-[#D8CFBC] transition-colors uppercase">Cookies</a>
+        </div>
+      </div>
+
     </footer>
   )
 }
