@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useRef, useState } from "react"
+import React, { useState } from "react"
 import Image from "next/image"
 import { motion } from "framer-motion"
 import { CheckCircle2 } from "lucide-react"
@@ -121,16 +121,9 @@ function Navbar() {
 // ─── HERO ────────────────────────────────────────────────────────────────────
 
 function HeroSection() {
-  const rightRef = useRef<HTMLDivElement>(null)
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
   const [showStory, setShowStory] = useState(false)
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = rightRef.current?.getBoundingClientRect()
-    if (rect) {
-      setMousePos({ x: e.clientX - rect.left - 64, y: e.clientY - rect.top - 64 })
-    }
-  }
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
 
   return (
     <section id="home" className="min-h-screen bg-[#0a0a0a] flex items-center pt-20">
@@ -223,26 +216,33 @@ function HeroSection() {
 
         {/* RIGHT */}
         <div
-          ref={rightRef}
-          onMouseMove={handleMouseMove}
           className="w-1/2 relative flex items-center justify-center overflow-hidden"
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect()
+            const x = (e.clientX - rect.left) / rect.width - 0.5
+            const y = (e.clientY - rect.top) / rect.height - 0.5
+            setTilt({ x: y * -25, y: x * 25 })
+          }}
+          onMouseLeave={() => {
+            setTilt({ x: 0, y: 0 })
+            setIsHovered(false)
+          }}
+          onMouseEnter={() => setIsHovered(true)}
         >
-          {/* Mouse-follow glow */}
-          <div
-            className="absolute w-32 h-32 bg-[#e8ff00]/20 rounded-full blur-2xl pointer-events-none z-20"
-            style={{
-              transform: `translate(${mousePos.x}px, ${mousePos.y}px)`,
-              transition: "transform 80ms linear",
-            }}
-          />
           {/* Radial background glow */}
           <div className="absolute w-96 h-96 bg-[radial-gradient(ellipse_at_center,#e8ff0022,transparent_60%)] blur-3xl" />
-          {/* Athlete image */}
+
+          {/* Athlete image with 3D tilt */}
           <motion.div
             initial={{ opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1, ease: "easeOut" }}
-            className="relative z-10"
+            className="relative z-10 rounded-2xl transition-all duration-300 hover:drop-shadow-[0_0_40px_rgba(232,255,0,0.3)]"
+            style={{
+              transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+              transition: isHovered ? "transform 0.1s ease-out" : "transform 0.5s ease-out",
+              transformStyle: "preserve-3d",
+            }}
           >
             <motion.div
               animate={{ y: [0, -18, 0] }}
@@ -258,6 +258,15 @@ function HeroSection() {
               />
             </motion.div>
           </motion.div>
+
+          {/* Floating shadow that moves with tilt */}
+          <div
+            className="absolute bottom-0 w-64 h-8 rounded-full blur-xl bg-[#e8ff00]/20"
+            style={{
+              transform: `translateX(${tilt.y * 2}px) scaleX(${1 + Math.abs(tilt.y) * 0.02})`,
+              transition: "transform 0.1s ease-out",
+            }}
+          />
         </div>
       </div>
     </section>
