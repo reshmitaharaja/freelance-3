@@ -12,12 +12,13 @@ interface TestimonialsColumnProps {
   testimonials: Testimonial[]
   duration?: number
   className?: string
+  widthClass?: string
 }
 
-export function TestimonialsColumn({ testimonials, duration = 15, className = "" }: TestimonialsColumnProps) {
+export function TestimonialsColumn({ testimonials, duration = 15, className = "", widthClass = "w-80" }: TestimonialsColumnProps) {
   const doubled = [...testimonials, ...testimonials]
   return (
-    <div className={`w-80 flex-shrink-0 overflow-hidden ${className}`}>
+    <div className={`${widthClass} flex-shrink-0 overflow-hidden ${className}`}>
       <motion.div
         animate={{ y: ["0%", "-50%"] }}
         transition={{ duration, repeat: Infinity, ease: "linear", repeatType: "loop" }}
